@@ -16,20 +16,28 @@ import { useCurrentNode } from '../context/useCurrentNode'
 import { useEditorPage } from '../context/useEditorPage'
 import { emitNodeAttrsUpdated } from '../events/nodeAttrsUpdated'
 
+const DEFAULT_SPACING = '0'
+
 function SelectSpacing({ spacingKey }: { spacingKey: TSpacingKey }) {
-  const { updateNodeAttr } = useEditorPage()
-  const { attributes } = useCurrentNode()
+  const { toggleTwClass } = useEditorPage()
+  const { node } = useCurrentNode()
 
   const handleValueChange = (value: string) => {
-    updateNodeAttr({ [spacingKey]: value })
+    toggleTwClass(spacingKey, value)
     emitNodeAttrsUpdated({ category: 'spacing', keys: [spacingKey] })
   }
 
-  const currentValue = attributes[spacingKey] as string
+  const handleGetCurrentValue = () => {
+    if (!node?.attrs.class) return DEFAULT_SPACING
 
-  if (!currentValue) {
-    return null
+    const spacingClass = node?.attrs?.class
+      .split(' ')
+      .find((cls: string) => cls.startsWith(spacingKey))
+
+    return spacingClass?.split('-')[1] || DEFAULT_SPACING
   }
+
+  const currentValue = handleGetCurrentValue()
 
   return (
     <Select value={currentValue} onValueChange={handleValueChange}>

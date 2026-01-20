@@ -1,8 +1,8 @@
 import StarterKit from '@tiptap/starter-kit'
 
+import GlobalClass from './GlobalClass'
 import Heading from './Heading'
-import Spacing from './Spacing'
 
-const extensions = [Heading, StarterKit.configure({ heading: false }), Spacing]
+const extensions = [GlobalClass, Heading, StarterKit.configure({ heading: false })]
 
 export default extensions

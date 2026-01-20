@@ -6,12 +6,14 @@ import { Attrs } from '@tiptap/pm/model'
 import { useEditor as useTipTapEditor, Editor } from '@tiptap/react'
 
 import { editorConfig, editorUtils } from '@/lib/editor'
+import { TwClassType } from '@/lib/twClassToggle'
 
 import { usePage } from './usePage'
 
 interface EditorPageContextType {
   editor: Editor
   toggleClass: (className: string) => void
+  toggleTwClass: (type: TwClassType, value: string | null) => void
   updateNodeAttr: (attrs: Attrs) => void
   changeNodeType: (type: string, attrs?: Attrs) => void
 }
@@ -51,6 +53,9 @@ export const EditorPageProvider = ({
   const toggleClass = (className: string) =>
     editorUtils.toggleClass(editor, className)
 
+  const toggleTwClass = (type: TwClassType, value: string | null) =>
+    editorUtils.toggleTwClass(editor, type, value)
+
   const updateNodeAttr = (attrs: Attrs) =>
     editorUtils.updateNodeAttr(editor, attrs)
 
@@ -59,7 +64,7 @@ export const EditorPageProvider = ({
 
   return (
     <EditorPageContext.Provider
-      value={{ editor, toggleClass, updateNodeAttr, changeNodeType }}
+      value={{ editor, toggleClass, updateNodeAttr, changeNodeType, toggleTwClass }}
     >
       {children}
     </EditorPageContext.Provider>

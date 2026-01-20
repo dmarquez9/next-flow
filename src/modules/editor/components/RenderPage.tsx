@@ -26,7 +26,8 @@ function renderContent(block: JSONContent, key: TKey) {
       }
       return block.text
     }
-    case 'paragraph':
+    case 'paragraph': {
+      if (!block.content || block.content.length === 0) return <br key={key}/>
       return (
         <p key={key} {...renderNodeAttrs(block)}>
           {block.content?.map((content, index) =>
@@ -34,6 +35,7 @@ function renderContent(block: JSONContent, key: TKey) {
           )}
         </p>
       )
+    }
 
     case 'heading': {
       const HeadingTag = `h${

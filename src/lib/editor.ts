@@ -3,6 +3,7 @@ import { Editor } from '@tiptap/react'
 
 import extensions from '@/components/extensions'
 
+import { TwClassType, updateTwClass } from './twClassToggle'
 import { cn } from './utils'
 
 const defaultHeadingLevel = 1
@@ -47,8 +48,30 @@ const changeNodeType = (editor: Editor, type: string, attrs: Attrs = {}) => {
   editor.chain().focus().setNode(type, nodeAttrs).run()
 }
 
+const toggleTwClass = (
+  editor: Editor,
+  type: TwClassType,
+  value: string | null,
+) => {
+  const { state } = editor
+  const node = state.selection.$anchor.parent
+  console.log("🚀 ~ toggleTwClass ~ node:", node)
+
+  if (!node) return
+
+  const currentClass: string | undefined = node.attrs.class
+  const newClass = updateTwClass(currentClass, type, value ?? undefined)
+
+  editor
+    .chain()
+    .focus()
+    .updateAttributes(node.type.name, { class: newClass })
+    .run()
+}
+
 export const editorUtils = {
   toggleClass,
   updateNodeAttr,
   changeNodeType,
+  toggleTwClass
 }
