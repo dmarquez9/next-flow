@@ -3,7 +3,7 @@ import { JSONContent } from '@tiptap/react'
 import { prisma } from './prisma'
 
 // 🔹 Fetch a single page by slug
-export async function getPageContent(slug: string) {
+export async function getPageContent(slug: string): Promise<JSONContent> {
   try {
     const page = await prisma.page.findUnique({
       where: { slug },
@@ -13,7 +13,7 @@ export async function getPageContent(slug: string) {
     return page ? (page.content as JSONContent) : {}
   } catch (error) {
     console.error('Error fetching page:', error)
-    return []
+    return {}
   }
 }
 

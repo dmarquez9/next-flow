@@ -28,3 +28,8 @@ export function renderNodeAttrs(node: JSONContent) {
     ...(id && { id }),
   }
 }
+
+// A page cleared in the editor still holds an empty paragraph, so look for text
+export function hasContent(node: JSONContent): boolean {
+  return Boolean(node.text?.trim()) || (node.content?.some(hasContent) ?? false)
+}
