@@ -8,6 +8,7 @@ import {
 } from '@/components/ui/sidebar'
 
 import LayerHeader from './LayerHeader'
+import BackgroundGroup from './style-group/BackgroundGroup'
 import HeadingGroup from './style-group/HeadingGroup'
 import SpacingGroup from './style-group/SpacingGroup'
 
@@ -27,6 +28,7 @@ export function StyleSidebar({
         <SidebarMenu>
           <HeadingGroup />
           <SpacingGroup />
+          <BackgroundGroup />
         </SidebarMenu>
       </SidebarContent>
     </Sidebar>
