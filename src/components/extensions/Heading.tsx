@@ -9,6 +9,21 @@ export const headingClassByLevel: Record<string, string> = {
   4: 'scroll-m-20 text-xl font-semibold tracking-tight',
 }
 
+const headingClasses = new Set(
+  Object.values(headingClassByLevel).flatMap((classes) => classes.split(' '))
+)
+
+// Swaps the classes that come with the level and keeps the rest, such as
+// spacing and background
+export const getClassForLevel = (
+  className: string | null | undefined,
+  level: string
+): string =>
+  cn(
+    (className ?? '').split(/\s+/).filter((cls) => !headingClasses.has(cls)),
+    headingClassByLevel[level]
+  )
+
 const CustomHeading = Heading.extend({
   addAttributes() {
     return {

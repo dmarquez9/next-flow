@@ -9,12 +9,13 @@ import {
   Heading6,
 } from 'lucide-react'
 
-import { headingClassByLevel } from '@/components/extensions/Heading'
+import { getClassForLevel } from '@/components/extensions/Heading'
 import { SidebarGroup, SidebarGroupContent } from '@/components/ui/sidebar'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 
 import { useCurrentNode } from '../../context/useCurrentNode'
 import { useEditorPage } from '../../context/useEditorPage'
+import { emitNodeAttrsUpdated } from '../../events/nodeAttrsUpdated'
 
 export default function HeadingGroup() {
   const { changeNodeType, editor } = useEditorPage()
@@ -24,19 +25,27 @@ export default function HeadingGroup() {
     return null
   }
 
+  const { class: className, level } = editor.getAttributes('heading')
+
+  const handleLevelChange = (value: string) => {
+    // Clicking the active level deselects it, which sends an empty value
+    if (!value) return
+
+    changeNodeType('heading', {
+      level: Number(value),
+      class: getClassForLevel(className, value),
+    })
+    emitNodeAttrsUpdated({ category: 'style', keys: ['level'] })
+  }
+
   return (
     <SidebarGroup>
       <SidebarGroupContent>
         <ToggleGroup
           type="single"
           size="sm"
-          value={String(editor.getAttributes('heading').level)}
-          onValueChange={(value) =>
-            changeNodeType('heading', {
-              level: Number(value),
-              class: headingClassByLevel[value],
-            })
-          }
+          value={String(level)}
+          onValueChange={handleLevelChange}
           className="bg-white dark:bg-black rounded-lg shadow-sm p-1 justify-between"
         >
           <ToggleGroupItem value="1" aria-label="Heading Level 1">
