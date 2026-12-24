@@ -1,5 +1,7 @@
-import type { Metadata } from 'next'
 import { Geist, Geist_Mono } from 'next/font/google'
+
+import { getRootMetadata } from '@/lib/metadata'
+
 import './globals.css'
 
 const geistSans = Geist({
@@ -12,9 +14,8 @@ const geistMono = Geist_Mono({
   subsets: ['latin'],
 })
 
-export const metadata: Metadata = {
-  title: 'NextFlow',
-  description: 'Crea y diseña páginas visualmente',
+export function generateMetadata() {
+  return getRootMetadata()
 }
 
 export default function RootLayout({

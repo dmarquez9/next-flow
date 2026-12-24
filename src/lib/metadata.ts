@@ -10,6 +10,28 @@ import { getPageSettings, getSiteSettings } from './db/settings'
 export const DEFAULT_SITE_NAME = 'NextFlow'
 export const DEFAULT_DESCRIPTION = 'Crea y diseña páginas visualmente'
 
+// Uploaded images have relative URLs, but social networks need absolute ones
+function getMetadataBase(siteUrl: string) {
+  const base = siteUrl || process.env.NEXTAUTH_URL
+  return base && URL.canParse(base) ? new URL(base) : undefined
+}
+
+// Applies to every route, the editor included
+export async function getRootMetadata(): Promise<Metadata> {
+  let favicon = ''
+  try {
+    favicon = (await getSiteSettings()).favicon
+  } catch (error) {
+    console.error('Error fetching settings:', error)
+  }
+
+  return {
+    title: DEFAULT_SITE_NAME,
+    description: DEFAULT_DESCRIPTION,
+    icons: { icon: favicon || '/favicon.ico' },
+  }
+}
+
 async function loadSettings(slug: string) {
   try {
     const [site, page] = await Promise.all([
@@ -43,6 +65,7 @@ export async function getPageMetadata(
     (site.siteUrl ? new URL(path, site.siteUrl).toString() : undefined)
 
   return {
+    metadataBase: getMetadataBase(site.siteUrl),
     title: { absolute: title },
     description,
     keywords: page.keywords || site.keywords || undefined,

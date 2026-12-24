@@ -17,6 +17,7 @@ export const pageFields: SettingsField<PageSettings>[] = [
   {
     name: 'ogImage',
     label: 'Social image',
+    type: 'image',
     placeholder: 'https://example.com/image.png',
     description: 'Shown when the page is shared. 1200 × 630 px works best.',
   },
@@ -53,6 +54,13 @@ export const siteFields: SettingsField<SiteSettings>[] = [
     placeholder: 'https://example.com',
     description: 'Used to build the canonical URL of each page.',
   },
+  {
+    name: 'favicon',
+    label: 'Favicon',
+    type: 'image',
+    placeholder: 'https://example.com/favicon.png',
+    description: 'The icon in the browser tab. Use a square image.',
+  },
   { name: 'description', label: 'Default description', type: 'textarea' },
   {
     name: 'keywords',
@@ -63,6 +71,7 @@ export const siteFields: SettingsField<SiteSettings>[] = [
   {
     name: 'ogImage',
     label: 'Default social image',
+    type: 'image',
     placeholder: 'https://example.com/image.png',
     description: 'Used when a page has no image of its own.',
   },

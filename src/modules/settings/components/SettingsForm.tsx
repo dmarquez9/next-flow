@@ -21,10 +21,12 @@ import { Textarea } from '@/components/ui/textarea'
 
 import { useSettingsForm } from '../hooks/useSettingsForm'
 
+import { ImageInput } from './ImageInput'
+
 export type SettingsField<T extends FieldValues> = {
   name: Path<T>
   label: string
-  type?: 'text' | 'textarea' | 'switch'
+  type?: 'text' | 'textarea' | 'switch' | 'image'
   description?: string
   placeholder?: string
 }
@@ -95,6 +97,8 @@ export function SettingsForm<T extends FieldValues>({
                     <FormControl>
                       {type === 'textarea' ? (
                         <Textarea placeholder={placeholder} {...field} />
+                      ) : type === 'image' ? (
+                        <ImageInput placeholder={placeholder} {...field} />
                       ) : (
                         <Input placeholder={placeholder} {...field} />
                       )}
