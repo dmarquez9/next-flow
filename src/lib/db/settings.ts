@@ -1,3 +1,5 @@
+import { cache } from 'react'
+
 import {
   emptyPageSettings,
   emptySiteSettings,
@@ -12,14 +14,15 @@ import { prisma } from './prisma'
 
 const SITE_SETTINGS_ID = 'global'
 
-export async function getSiteSettings(): Promise<SiteSettings> {
+// Cached per request: the root layout and the page both need it
+export const getSiteSettings = cache(async (): Promise<SiteSettings> => {
   const row = await prisma.siteSettings.findUnique({
     where: { id: SITE_SETTINGS_ID },
     select: { settings: true },
   })
 
   return parseSettings(siteSettingsSchema, emptySiteSettings, row?.settings)
-}
+})
 
 export async function saveSiteSettings(settings: SiteSettings) {
   await prisma.siteSettings.upsert({

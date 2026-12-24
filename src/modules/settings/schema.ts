@@ -1,5 +1,7 @@
 import { z } from 'zod'
 
+import { isUploadedImage } from '@/lib/images'
+
 const text = (max: number) =>
   z.string().trim().max(max, { message: `Use at most ${max} characters` })
 
@@ -10,11 +12,16 @@ const optionalUrl = text(2048).refine((value) => !value || isHttpUrl(value), {
   message: 'Enter a full URL, starting with https://',
 })
 
+const optionalImage = text(2048).refine(
+  (value) => !value || isUploadedImage(value) || isHttpUrl(value),
+  { message: 'Upload an image or enter a full URL, starting with https://' }
+)
+
 // Fields that a page can override
 const sharedFields = {
   description: text(300),
   keywords: text(300),
-  ogImage: optionalUrl,
+  ogImage: optionalImage,
   noIndex: z.boolean(),
 }
 
@@ -24,6 +31,7 @@ export const siteSettingsSchema = z.object({
     message: 'Include %s where the page title goes',
   }),
   siteUrl: optionalUrl,
+  favicon: optionalImage,
   ...sharedFields,
 })
 
@@ -47,6 +55,7 @@ export const emptySiteSettings: SiteSettings = {
   siteName: '',
   titleTemplate: '',
   siteUrl: '',
+  favicon: '',
   ...emptyShared,
 }
 
