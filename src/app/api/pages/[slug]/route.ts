@@ -20,6 +20,7 @@ export async function GET(
     // Fetch page content by slug
     const page = await prisma.page.findUnique({
       where: { slug },
+      select: { content: true },
     })
 
     if (!page) {

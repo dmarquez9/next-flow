@@ -8,6 +8,9 @@ export const HTTP_STATUS = {
   INTERNAL_SERVER_ERROR: 500,
 } as const
 
+// The page served at /
+export const HOME_SLUG = 'home'
+
 export const DEFAULT_SPACING = '0'
 
 export const twSpacing = [

@@ -10,6 +10,7 @@ import {
 import { Separator } from '@/components/ui/separator'
 import { SidebarTrigger } from '@/components/ui/sidebar'
 import { capitalizeFirstLetter } from '@/lib/utils'
+import { SettingsSheet } from '@/modules/settings/components/SettingsSheet'
 
 import { usePage } from '../context/usePage'
 
@@ -36,7 +37,10 @@ export default function EditorHeader() {
           </BreadcrumbList>
         </Breadcrumb>
       </div>
-      <SavePageButton />
+      <div className="flex items-center gap-2">
+        <SettingsSheet slug={currentPage} />
+        <SavePageButton />
+      </div>
     </header>
   )
 }

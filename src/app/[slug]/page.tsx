@@ -1,14 +1,20 @@
 import { JSONContent } from '@tiptap/react'
 import { notFound } from 'next/navigation'
 
-import { HOME_SLUG } from '@/components/HomePage'
+import { HOME_SLUG } from '@/lib/constants'
 import { getPageContent, getAllPageSlugs } from '@/lib/db/page'
+import { getPageMetadata } from '@/lib/metadata'
 import RenderPage from '@/modules/editor/components/RenderPage'
 
 type Props = {
   params: Promise<{
     slug: string
   }>
+}
+
+export async function generateMetadata({ params }: Props) {
+  const { slug } = await params
+  return getPageMetadata(slug, `/${slug}`)
 }
 
 export default async function Page({ params }: Props) {
