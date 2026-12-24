@@ -1,9 +1,11 @@
 import StarterKit from '@tiptap/starter-kit'
 
+import Block from './Block'
 import GlobalClass from './GlobalClass'
 import Heading from './Heading'
 
 const extensions = [
+  Block,
   GlobalClass,
   Heading,
   StarterKit.configure({

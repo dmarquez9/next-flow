@@ -3,7 +3,7 @@
 import { createContext, useContext, useEffect, useRef } from 'react'
 
 import { Attrs } from '@tiptap/pm/model'
-import { useEditor as useTipTapEditor, Editor } from '@tiptap/react'
+import { useEditor as useTipTapEditor, Editor, JSONContent } from '@tiptap/react'
 
 import { editorConfig, editorUtils } from '@/lib/editor'
 import { TwClassType } from '@/lib/twClassToggle'
@@ -16,6 +16,8 @@ interface EditorPageContextType {
   toggleTwClass: (type: TwClassType, value: string | null) => void
   updateNodeAttr: (attrs: Attrs) => void
   changeNodeType: (type: string, attrs?: Attrs) => void
+  selectNode: (pos: number) => void
+  insertModule: (content: JSONContent) => void
 }
 
 const EditorPageContext = createContext<EditorPageContextType | undefined>(
@@ -62,9 +64,22 @@ export const EditorPageProvider = ({
   const changeNodeType = (type: string, attrs: Attrs = {}) =>
     editorUtils.changeNodeType(editor, type, attrs)
 
+  const selectNode = (pos: number) => editorUtils.selectNode(editor, pos)
+
+  const insertModule = (content: JSONContent) =>
+    editorUtils.insertModule(editor, content)
+
   return (
     <EditorPageContext.Provider
-      value={{ editor, toggleClass, updateNodeAttr, changeNodeType, toggleTwClass }}
+      value={{
+        editor,
+        toggleClass,
+        updateNodeAttr,
+        changeNodeType,
+        toggleTwClass,
+        selectNode,
+        insertModule,
+      }}
     >
       {children}
     </EditorPageContext.Provider>

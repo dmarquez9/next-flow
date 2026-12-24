@@ -2,6 +2,7 @@ import { JSX } from 'react'
 
 import { JSONContent } from '@tiptap/react'
 
+import { BLOCK_NODE } from '@/lib/constants'
 import { cn, renderNodeAttrs } from '@/lib/utils'
 
 type TKey = string | number
@@ -47,6 +48,16 @@ function renderContent(block: JSONContent, key: TKey) {
             renderContent(content, `${block.type}-${key}-${index}`)
           )}
         </HeadingTag>
+      )
+    }
+
+    case BLOCK_NODE: {
+      return (
+        <div key={key} {...renderNodeAttrs(block)}>
+          {block.content?.map((content, index) =>
+            renderContent(content, `${block.type}-${key}-${index}`)
+          )}
+        </div>
       )
     }
 

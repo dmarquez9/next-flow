@@ -72,16 +72,15 @@ function Swatch({ color, isSelected, label, onClick }: SwatchProps) {
 }
 
 export default function BackgroundGroup() {
-  const { editor, updateNodeAttr } = useEditorPage()
-  const { node, type } = useCurrentNode()
+  const { updateNodeAttr } = useEditorPage()
+  const { node } = useCurrentNode()
 
   // Nodes such as code blocks have no class attribute to write to
-  if (!node || !type || !('class' in node.attrs)) {
+  if (!node || !('class' in node.attrs)) {
     return null
   }
 
-  // Read from the editor, not from `node`, so undo and redo are reflected
-  const className: string | null = editor.getAttributes(type).class
+  const className: string | null = node.attrs.class
   const background = getBackground(className)
 
   const handleChange = (value: TBackground | null) => {
