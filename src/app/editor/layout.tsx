@@ -33,37 +33,30 @@ export default async function EditorLayout({
   const initialPageContent = await getPageContent(initialPage)
 
   return (
-    <>
-      <html lang="en" suppressHydrationWarning>
-        <head />
-        <body>
-          <AuthWrapper>
-            <ThemeProvider
-              attribute="class"
-              defaultTheme="dark"
-              enableSystem
-              disableTransitionOnChange
-            >
-              <PageProvider
-                pages={pagesSlugs.map((page) => page.slug)}
-                initialPage={initialPage}
-                initialContent={initialPageContent}
-              >
-                <SidebarProvider>
-                  <EditorPageProvider>
-                    <CurrentNodeProvider>
-                      <EditorSidebar />
-                      <SidebarInset>{children}</SidebarInset>
-                      <StyleSidebar />
-                    </CurrentNodeProvider>
-                  </EditorPageProvider>
-                </SidebarProvider>
-              </PageProvider>
-              <Toaster richColors position="bottom-center" />
-            </ThemeProvider>
-          </AuthWrapper>
-        </body>
-      </html>
-    </>
+    <AuthWrapper>
+      <ThemeProvider
+        attribute="class"
+        defaultTheme="dark"
+        enableSystem
+        disableTransitionOnChange
+      >
+        <PageProvider
+          pages={pagesSlugs.map((page) => page.slug)}
+          initialPage={initialPage}
+          initialContent={initialPageContent}
+        >
+          <SidebarProvider>
+            <EditorPageProvider>
+              <CurrentNodeProvider>
+                <EditorSidebar />
+                <SidebarInset>{children}</SidebarInset>
+                <StyleSidebar />
+              </CurrentNodeProvider>
+            </EditorPageProvider>
+          </SidebarProvider>
+        </PageProvider>
+        <Toaster richColors position="bottom-center" />
+      </ThemeProvider>
+    </AuthWrapper>
   )
 }

@@ -2,8 +2,7 @@
 
 import { createContext, useContext, useEffect, useState } from 'react'
 
-import { Attrs } from '@tiptap/pm/model'
-import { Node as ProseMirrorNode } from 'prosemirror-model'
+import { Attrs, Node as ProseMirrorNode } from '@tiptap/pm/model'
 
 import { NODE_ATTRS_UPDATED_EVENT } from '../events/nodeAttrsUpdated'
 

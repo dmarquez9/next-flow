@@ -1,5 +1,5 @@
 'use client'
-import { BubbleMenu } from '@tiptap/react'
+import { BubbleMenu } from '@tiptap/react/menus'
 import { Bold, Italic, Underline } from 'lucide-react'
 
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
@@ -10,7 +10,7 @@ export default function EditorBubble() {
   const { editor } = useEditorPage()
 
   return (
-    <BubbleMenu editor={editor} tippyOptions={{ duration: 100 }}>
+    <BubbleMenu editor={editor}>
       <div className="bg-white dark:bg-black rounded-lg shadow-sm p-1">
         <ToggleGroup
           type="multiple"

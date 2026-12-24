@@ -8,7 +8,7 @@ At its core, it features a custom WYSIWYG editor built with **Tiptap**, enabling
 
 ## 🚀 Tech Stack
 
-- **Next.js 15** (App Router)
+- **Next.js 16** (App Router)
 - **Tiptap** – Headless WYSIWYG editor
 - **Prisma** – ORM and schema for the database
 - **TailwindCSS** – Utility-first styling

@@ -10,6 +10,9 @@ const defaultHeadingLevel = 1
 
 export const editorConfig = {
   immediatelyRender: false,
+  // Tiptap v3 turned this off by default; the toolbars and layer list read
+  // editor state while rendering, so they need it
+  shouldRerenderOnTransaction: true,
   extensions,
   editorProps: {
     attributes: {
