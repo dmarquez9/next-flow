@@ -1,6 +1,7 @@
 import { JSONContent } from '@tiptap/react'
 import { notFound } from 'next/navigation'
 
+import { HOME_SLUG } from '@/components/HomePage'
 import { getPageContent, getAllPageSlugs } from '@/lib/db/page'
 import RenderPage from '@/modules/editor/components/RenderPage'
 
@@ -20,7 +21,10 @@ export default async function Page({ params }: Props) {
 }
 
 export async function generateStaticParams() {
-  return await getAllPageSlugs()
+  const slugs = await getAllPageSlugs()
+
+  // next.config.ts redirects /home to /
+  return slugs.filter(({ slug }) => slug !== HOME_SLUG)
 }
 
 export const revalidate = 60

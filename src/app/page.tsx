@@ -1,7 +1,7 @@
-export default function Home() {
-  return (
-    <div className="min-h-screen flex items-center justify-center">
-      <h1 className="text-4xl font-bold">Bienvenido a NextFlow</h1>
-    </div>
-  )
+import HomePage from '@/components/HomePage'
+
+export default function Page() {
+  return <HomePage />
 }
+
+export const revalidate = 60
