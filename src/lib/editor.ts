@@ -8,7 +8,7 @@ import extensions from '@/components/extensions'
 import { TwClassType, updateTwClass } from './twClassToggle'
 import { cn } from './utils'
 
-const defaultHeadingLevel = 1
+export const defaultHeadingLevel = 1
 
 const isNodeSelected = (view: EditorView) =>
   view.state.selection instanceof NodeSelection
