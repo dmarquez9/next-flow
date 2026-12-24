@@ -1,10 +1,12 @@
 import { Extension } from '@tiptap/core'
 
+import { BLOCK_NODE } from '@/lib/constants'
+
 const GlobalClass = Extension.create({
   addGlobalAttributes() {
     return [
       {
-        types: ['paragraph', 'divBlock'],
+        types: ['paragraph', BLOCK_NODE],
         attributes: {
           class: {
             default: null,

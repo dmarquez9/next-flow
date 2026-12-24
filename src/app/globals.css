@@ -124,3 +124,11 @@
 /* Backgrounds from the editor (src/lib/tailwindBackground.ts) */
 @source inline("bg-{{red,orange,amber,yellow,lime,green,emerald,teal,cyan,sky,blue,indigo,violet,purple,fuchsia,pink,rose,slate,gray,zinc,neutral,stone,mauve,olive,mist,taupe}-{50,{100..900..100},950},black,white}{,/(--bg-opacity)}");
 @source inline("[--bg-opacity:{5..95..5}%]");
+
+/* Editor only: shows where a Block starts and ends, and which node is selected */
+.ProseMirror [data-type='block'] {
+  outline: 1px dashed var(--border);
+}
+.ProseMirror .ProseMirror-selectednode {
+  outline: 2px solid var(--ring);
+}

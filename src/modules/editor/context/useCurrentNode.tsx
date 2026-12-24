@@ -4,12 +4,16 @@ import { createContext, useContext, useEffect, useState } from 'react'
 
 import { Attrs, Node as ProseMirrorNode } from '@tiptap/pm/model'
 
+import { getCurrentNode } from '@/lib/editor'
+
 import { NODE_ATTRS_UPDATED_EVENT } from '../events/nodeAttrsUpdated'
 
 import { useEditorPage } from './useEditorPage'
 
 type UseCurrentNodeResult = {
   node: ProseMirrorNode | null
+  // Position right before the node, or null for the document itself
+  pos: number | null
   attributes: Attrs
   type: string | null
   isActive: boolean
@@ -17,6 +21,7 @@ type UseCurrentNodeResult = {
 
 const defaultResult: UseCurrentNodeResult = {
   node: null,
+  pos: null,
   attributes: {},
   type: null,
   isActive: false,
@@ -50,13 +55,12 @@ export const CurrentNodeProvider = ({
           return
         }
 
-        const resolved = editor.state.selection.$from
-        const node = resolved.node(resolved.depth)
-        const attributes = editor.getAttributes(node.type.name)
+        const { node, pos } = getCurrentNode(editor.state)
 
         setResult({
           node,
-          attributes,
+          pos,
+          attributes: node.attrs,
           type: node.type.name,
           isActive: true,
         })
@@ -67,11 +71,12 @@ export const CurrentNodeProvider = ({
     }
 
     updateSelection()
-    editor.on('selectionUpdate', updateSelection)
+    // Not `selectionUpdate`: undo and attribute changes keep the selection
+    editor.on('transaction', updateSelection)
     window.addEventListener(NODE_ATTRS_UPDATED_EVENT, updateSelection)
 
     return () => {
-      editor.off('selectionUpdate', updateSelection)
+      editor.off('transaction', updateSelection)
       window.removeEventListener(NODE_ATTRS_UPDATED_EVENT, updateSelection)
     }
   }, [editor])

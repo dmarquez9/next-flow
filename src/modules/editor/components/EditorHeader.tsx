@@ -14,6 +14,7 @@ import { SettingsSheet } from '@/modules/settings/components/SettingsSheet'
 
 import { usePage } from '../context/usePage'
 
+import { AddModuleDialog } from './AddModuleDialog'
 import { SavePageButton } from './SavePageButton'
 
 export default function EditorHeader() {
@@ -38,6 +39,7 @@ export default function EditorHeader() {
         </Breadcrumb>
       </div>
       <div className="flex items-center gap-2">
+        <AddModuleDialog />
         <SettingsSheet slug={currentPage} />
         <SavePageButton />
       </div>

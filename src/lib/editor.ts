@@ -1,5 +1,7 @@
-import { Attrs } from '@tiptap/pm/model'
-import { Editor } from '@tiptap/react'
+import { Attrs, Node as ProseMirrorNode } from '@tiptap/pm/model'
+import { EditorState, NodeSelection, Selection } from '@tiptap/pm/state'
+import { EditorView } from '@tiptap/pm/view'
+import { Editor, JSONContent } from '@tiptap/react'
 
 import extensions from '@/components/extensions'
 
@@ -7,6 +9,9 @@ import { TwClassType, updateTwClass } from './twClassToggle'
 import { cn } from './utils'
 
 const defaultHeadingLevel = 1
+
+const isNodeSelected = (view: EditorView) =>
+  view.state.selection instanceof NodeSelection
 
 export const editorConfig = {
   immediatelyRender: false,
@@ -19,28 +24,73 @@ export const editorConfig = {
       class:
         'prose prose-sm sm:prose-base lg:prose-lg xl:prose-2xl focus:outline-none',
     },
+    // Typing with a whole node selected, such as a Block picked in the layer
+    // list, would replace it and everything inside
+    handleKeyPress: isNodeSelected,
+    handleDOMEvents: {
+      // Text that arrives without a key press, such as dictation
+      beforeinput: (view: EditorView, event: InputEvent) => {
+        if (event.inputType !== 'insertText' || !isNodeSelected(view)) {
+          return false
+        }
+        event.preventDefault()
+        return true
+      },
+    },
   },
 }
 
+export type CurrentNode = {
+  node: ProseMirrorNode
+  // Position right before the node, or null for the document itself
+  pos: number | null
+}
+
+/**
+ * The node the style panel works on: the selected one (such as a Block picked
+ * in the layer list), or else the one holding the cursor.
+ */
+export const getCurrentNode = ({ selection }: EditorState): CurrentNode => {
+  if (selection instanceof NodeSelection) {
+    return { node: selection.node, pos: selection.from }
+  }
+
+  const { $from } = selection
+  return { node: $from.parent, pos: $from.depth ? $from.before() : null }
+}
+
+const updateNodeAttr = (editor: Editor, attrs: Attrs) => {
+  const { selection } = editor.state
+
+  if (!(selection instanceof NodeSelection)) {
+    const { node } = getCurrentNode(editor.state)
+    editor.chain().focus().updateAttributes(node.type.name, attrs).run()
+    return
+  }
+
+  // updateAttributes would also change nested nodes of the same type, and
+  // replacing the node would lose the selection
+  editor
+    .chain()
+    .focus()
+    .command(({ tr }) => {
+      Object.entries(attrs).forEach(([name, value]) =>
+        tr.setNodeAttribute(selection.from, name, value)
+      )
+      return true
+    })
+    .run()
+}
+
 const toggleClass = (editor: Editor, className: string) => {
-  const node = editor.state.selection.$anchor.parent
-  const currentClass = node.attrs.class || ''
+  const currentClass: string = getCurrentNode(editor.state).node.attrs.class || ''
   const hasClass = currentClass.includes(className)
 
   const newClass = hasClass
     ? currentClass.replace(className, '').trim()
     : `${currentClass} ${className}`.trim()
 
-  editor
-    .chain()
-    .focus()
-    .updateAttributes(node.type.name, { class: cn(newClass) })
-    .run()
-}
-
-const updateNodeAttr = (editor: Editor, attrs: Attrs) => {
-  const node = editor.state.selection.$anchor.parent
-  editor.chain().focus().updateAttributes(node.type.name, attrs).run()
+  updateNodeAttr(editor, { class: cn(newClass) })
 }
 
 const changeNodeType = (editor: Editor, type: string, attrs: Attrs = {}) => {
@@ -56,25 +106,74 @@ const toggleTwClass = (
   type: TwClassType,
   value: string | null,
 ) => {
-  const { state } = editor
-  const node = state.selection.$anchor.parent
-  console.log("🚀 ~ toggleTwClass ~ node:", node)
+  const { node } = getCurrentNode(editor.state)
 
+  updateNodeAttr(editor, {
+    class: updateTwClass(node.attrs.class, type, value ?? undefined),
+  })
+}
+
+// Makes the node at `pos` the current one
+const selectNode = (editor: Editor, pos: number) => {
+  const node = editor.state.doc.nodeAt(pos)
   if (!node) return
 
-  const currentClass: string | undefined = node.attrs.class
-  const newClass = updateTwClass(currentClass, type, value ?? undefined)
+  // Text nodes get the cursor at the end, so they can be edited right away
+  if (node.isTextblock) {
+    editor.chain().setTextSelection(pos + node.nodeSize - 1).focus().run()
+    return
+  }
 
-  editor
-    .chain()
-    .focus()
-    .updateAttributes(node.type.name, { class: newClass })
-    .run()
+  editor.chain().setNodeSelection(pos).focus().run()
+}
+
+// Inserts a module after the current node, or in its place if it is an empty
+// paragraph, and moves the cursor into it
+const insertModule = (editor: Editor, content: JSONContent) => {
+  editor.commands.command(({ state, tr }) => {
+    const newNode = state.schema.nodeFromJSON(content)
+    const { node, pos } = getCurrentNode(state)
+
+    let from = tr.selection.to
+    let to = from
+
+    if (pos !== null) {
+      const $pos = tr.doc.resolve(pos)
+      const index = $pos.index()
+      const isEmptyParagraph =
+        node.type.name === 'paragraph' && !node.childCount && !node.attrs.class
+
+      to = pos + node.nodeSize
+      from =
+        isEmptyParagraph &&
+        $pos.parent.canReplaceWith(index, index + 1, newNode.type)
+          ? pos
+          : to
+    }
+
+    // Some parents, such as lists, don't accept any node: go up until one does
+    if (from === to) {
+      let $to = tr.doc.resolve(to)
+      while (
+        $to.depth &&
+        !$to.parent.canReplaceWith($to.index(), $to.index(), newNode.type)
+      ) {
+        $to = tr.doc.resolve($to.after())
+      }
+      from = to = $to.pos
+    }
+
+    tr.replaceWith(from, to, newNode)
+    tr.setSelection(Selection.near(tr.doc.resolve(from + 1))).scrollIntoView()
+    return true
+  })
 }
 
 export const editorUtils = {
   toggleClass,
   updateNodeAttr,
   changeNodeType,
-  toggleTwClass
+  toggleTwClass,
+  selectNode,
+  insertModule,
 }

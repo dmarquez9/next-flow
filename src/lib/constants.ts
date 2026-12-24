@@ -11,6 +11,10 @@ export const HTTP_STATUS = {
 // The page served at /
 export const HOME_SLUG = 'home'
 
+// Name of the Block node. Not `block`: that is the name of the group used in content expressions, and
+// ProseMirror would read `block+` as "only this node"
+export const BLOCK_NODE = 'divBlock'
+
 export const DEFAULT_SPACING = '0'
 
 export const twSpacing = [
